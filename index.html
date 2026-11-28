@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DP&amp;E 아홉 번째 이야기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Space+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet gallery, the photographs do the talking; the club's own warmth in small notes
+   IDEA: the printed portfolio book turned into a gallery wall — one frame per member, each opens their chapter
+   PICTURE: 18 real cover photos in a full-width wall under the title
+   COLOUR and TYPE: white wall, near-black ink, DP&E's three film colours (Agfa red, Kodak yellow, Fuji green) as thin stripes; Noto Sans KR + Space Grotesk numerals
+   LAYOUT: sticky nav, title band + wall, About, Profile (WHO'S KIT), Exhibition, History (film strips), Review */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#141414,#ececec);--mute:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#e4e4e4,#2a2a2a);--soft:light-dark(#f3f3f1,#1c1c1c);--r:#d42a2a;--y:#e8a33c;--g:#2f9a5b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.75 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+img{display:block;max-width:100%}
+.num{font-family:"Space Grotesk",sans-serif;font-weight:500}
+.band{padding:clamp(48px,7vw,104px) max(5vw,16px);border-top:1px solid var(--line)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-weight:500;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5.2vw,52px);line-height:1.1;font-weight:700}
+h2{font-size:clamp(28px,3.4vw,40px);line-height:1.1;margin-bottom:32px}
+h3{font-size:18px;line-height:1.4}
+.mute{color:var(--mute)}
+.small{font-size:13px}
+.stripe{display:flex;gap:4px}.stripe i{display:block;width:22px;height:5px}.stripe i:nth-child(1){background:var(--r)}.stripe i:nth-child(2){background:var(--y)}.stripe i:nth-child(3){background:var(--g)}
+
+nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:16px;padding:0 max(5vw,16px);min-height:60px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;margin-right:auto;font-weight:500;font-size:15px}
+.logo img{height:26px;width:auto}
+:root[data-theme=dark] .logo img{filter:invert(1) hue-rotate(180deg)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .logo img{filter:invert(1) hue-rotate(180deg)}}
+.menu{display:flex;gap:2px;flex-wrap:wrap}
+.menu a{flex:none;text-decoration:none;padding:10px 12px;font-size:15px;font-weight:400;min-height:44px;display:inline-flex;align-items:center}
+.menu a:hover,.menu a.on{color:var(--r)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--r);outline-offset:2px}
+
+.hero{padding:clamp(40px,6vw,84px) max(5vw,16px) clamp(32px,4vw,56px)}
+.herohead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px 48px;align-items:end}
+.kicker{display:flex;align-items:center;gap:14px;margin-bottom:18px;font-size:15px}
+.poem{font-size:16px;line-height:2;margin:0;text-align:right}
+.poem b{font-weight:700;letter-spacing:.12em}
+.wall{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(6px,1vw,14px);margin-top:clamp(32px,4vw,52px)}
+.frame{all:unset;cursor:pointer;display:block;position:relative;aspect-ratio:4/5;background:var(--soft);overflow:hidden}
+.frame img{width:100%;height:100%;object-fit:cover;transition:transform .6s ease}
+.frame:hover img{transform:scale(1.05)}
+.frame .tag{position:absolute;inset:auto 0 0 0;padding:22px 9px 7px;color:#fff;font-size:12px;line-height:1.3;background:linear-gradient(transparent,rgba(0,0,0,.55));display:flex;justify-content:space-between;gap:6px}
+.frame:focus-visible{outline:2px solid var(--r);outline-offset:3px}
+.frame:hover::after{content:"";position:absolute;inset:0;border:3px solid var(--r)}
+
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:start}
+.prose p{margin:0 0 1em;max-width:62ch}
+.sign{text-align:right;max-width:62ch}
+.group{margin-top:clamp(32px,4vw,56px)}
+.group img{width:100%;height:auto}
+.colors{display:grid;gap:14px;margin-top:24px}
+.colors div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:16px;align-items:end;border-left:1px solid var(--ink);padding-left:14px}
+.colors div>span{display:grid;gap:2px;padding-bottom:6px}
+.colors b{font-weight:500;font-size:14px}
+.colors img{width:100%;max-width:260px;height:auto;justify-self:end}
+.facts{margin:0;border-top:1px solid var(--ink)}
+.facts div{display:grid;grid-template-columns:7.5em minmax(0,1fr);padding:13px 0;border-bottom:1px solid var(--line);gap:12px}
+.facts dt{color:var(--mute);font-size:14px}.facts dd{margin:0;font-weight:400}
+
+.tools{display:grid;gap:clamp(24px,4vw,48px)}
+.board{position:relative;container-type:inline-size;aspect-ratio:2000/773}
+.flow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px 10px;align-items:start}
+.titem{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px}
+.titem img{display:block;height:auto}
+.titem:focus-visible{outline:2px solid var(--r)}
+.titem .cap{font-size:12.5px;line-height:1.35;text-align:center;word-break:keep-all}
+.tool{all:unset;position:absolute;cursor:pointer;display:block}
+.tool:focus-visible{outline:2px solid var(--r);outline-offset:4px}
+.tcap{cursor:pointer}
+.tool img{display:block;width:100%;height:auto;transition:transform .35s ease,filter .35s ease}
+.tool:hover img{transform:translateY(-4px) scale(1.04);filter:drop-shadow(0 8px 10px rgba(0,0,0,.18))}
+.tcap{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-size:max(11px,.8cqw);line-height:1.3;color:var(--ink);font-weight:400;margin:0}
+.kits{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(8px,1.2vw,16px)}
+.kit{all:unset;cursor:pointer;display:block;background:var(--soft);padding:10px 10px 12px}
+.kit .pic{aspect-ratio:1;display:grid;place-items:center;background:#e7e7e7;margin-bottom:10px;overflow:hidden}
+.kit .pic img{width:100%;height:100%;object-fit:cover;mix-blend-mode:multiply;transition:transform .4s}
+.kit:hover .pic img{transform:scale(1.06)}
+.kit b{display:block;font-weight:500;font-size:15px}
+.kit span{display:block;font-size:12.5px;line-height:1.45;color:var(--mute)}
+.kit:hover b{color:var(--r)}
+.kit:focus-visible{outline:2px solid var(--r)}
+
+.works{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,2.6vw,36px) clamp(16px,2.4vw,32px)}
+.work{all:unset;cursor:pointer;display:block}
+.work .ph{aspect-ratio:3/2;overflow:hidden;background:var(--soft)}
+.work img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.work:hover img{transform:scale(1.04)}
+.work .cap{padding-top:12px}
+.work .cap b{font-weight:500;font-size:17px;display:block;line-height:1.4}
+.work .cap span{font-size:14px;color:var(--mute);display:flex;justify-content:space-between;gap:12px}
+.work:hover .cap b{color:var(--r)}
+.work:focus-visible{outline:2px solid var(--r);outline-offset:4px}
+
+.film{display:grid;gap:14px;margin-bottom:clamp(36px,5vw,64px)}
+.film img{width:100%;height:auto}
+.books{list-style:none;margin:0;padding:0;border-top:1px solid var(--ink)}
+.books li{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:16px;padding:14px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.books .yr{font-size:20px}
+.books li.now .yr,.books li.now b{color:var(--r)}
+.books li.gap{color:var(--mute);font-size:14px}
+.books b{font-weight:500}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--ink);margin-bottom:28px}
+.stats div{padding:18px 16px 18px 0;border-bottom:1px solid var(--line)}
+.stats .big{font-size:clamp(22px,2.4vw,30px);white-space:nowrap;line-height:1.1;display:block}
+.stats small{font-size:13px;color:var(--mute)}
+.made{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:0}
+.made div{padding:12px 12px 12px 0;border-bottom:1px solid var(--line)}
+.made dt{font-size:12.5px;color:var(--mute)}.made dd{margin:0;font-weight:400}
+
+.empty{border:1px dashed var(--line);padding:clamp(28px,4vw,56px);text-align:center;color:var(--mute)}
+footer{padding:36px max(5vw,16px);border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+footer .wrap{display:grid;gap:6px}
+footer p{margin:0}
+
+.room{position:fixed;inset:0;z-index:50;background:#161616;color:#ececec;overflow-y:auto;display:none;--line:#2c2c2c;--mute:#9a9a9a;--ink:#ececec}
+.room.open{display:block}
+.room header{position:sticky;top:0;background:rgba(22,22,22,.92);backdrop-filter:blur(6px);z-index:5}
+.room header .wrap{display:flex;align-items:center;gap:8px;padding:0 max(3vw,12px);min-height:56px;max-width:none}
+.room header .who{margin-right:auto;font-size:14px;display:flex;gap:10px;align-items:baseline;min-width:0}
+.room header .who b{font-weight:500;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.room header .who span{white-space:nowrap}
+.btn{font:inherit;font-size:14px;background:none;border:1px solid var(--line);color:var(--ink);min-height:44px;min-width:44px;padding:0 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn[hidden]{display:none}
+.stage{min-height:calc(100dvh - 56px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:8px max(3vw,12px) 14px}
+.book{--ar:2.1053;position:relative;width:min(96vw,calc((100dvh - 190px) * var(--ar)));aspect-ratio:2400/1140;perspective:2600px;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:pointer}
+.book.single{--ar:1.0526;aspect-ratio:1200/1140;width:min(94vw,calc((100dvh - 210px) * var(--ar)))}
+.pg,.face{position:absolute;top:0;height:100%;width:50%;background-color:#fff;background-repeat:no-repeat;background-size:200% 100%}
+.pg.L{left:0;box-shadow:-6px 10px 30px rgba(0,0,0,.45)}.pg.R{left:50%;box-shadow:6px 10px 30px rgba(0,0,0,.45)}
+.book.single .pg.L{width:100%;background-size:200% 100%}.book.single .pg.R{display:none}
+.book:not(.single)::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:6%;transform:translateX(-50%);background:linear-gradient(90deg,transparent,rgba(0,0,0,.07) 40%,rgba(0,0,0,.14) 50%,rgba(0,0,0,.07) 60%,transparent);pointer-events:none;z-index:3}
+.leaf{position:absolute;top:0;height:100%;width:50%;transform-style:preserve-3d;display:none;z-index:4;will-change:transform}
+.leaf.R{left:50%;transform-origin:left center}.leaf.L{left:0;transform-origin:right center}
+.book.single .leaf{width:100%;left:0;transform-origin:left center}
+.leaf .face{left:0;width:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.leaf .face.back{transform:rotateY(180deg)}
+.leaf .face::after{content:"";position:absolute;inset:0;pointer-events:none}
+.leaf.R .face.front::after,.book.single .leaf .face.front::after{background:linear-gradient(90deg,rgba(0,0,0,.16),transparent 18%)}
+.leaf.R .face.back::after{background:linear-gradient(270deg,rgba(0,0,0,.16),transparent 18%)}
+.leaf.L .face.front::after{background:linear-gradient(270deg,rgba(0,0,0,.16),transparent 18%)}
+.leaf.L .face.back::after{background:linear-gradient(90deg,rgba(0,0,0,.16),transparent 18%)}
+.book .shade{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:3}
+.pbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}
+.pbar .num{min-width:7.5em;text-align:center;font-size:13px;color:var(--mute)}
+.thumbs{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 6px;max-width:min(96vw,1240px);scrollbar-width:thin}
+.thumbs button{all:unset;cursor:pointer;flex:0 0 auto;opacity:.45;outline-offset:2px}
+.thumbs button.on{opacity:1;outline:2px solid var(--r)}
+.thumbs button:focus-visible{outline:2px solid var(--r)}
+.thumbs .tw{display:block;height:44px;aspect-ratio:2400/1140;overflow:hidden;background:#fff}
+.thumbs .tw.half{aspect-ratio:1200/1140}
+.thumbs .tw img{height:100%;width:auto;max-width:none}
+.thumbs .tw.half.r img{margin-left:-100%}
+.hint{font-size:12.5px;color:var(--mute);margin:0}
+details.txtbox{max-width:1240px;margin:0 auto;padding:20px max(3vw,12px) 64px;border-top:1px solid var(--line)}
+details.txtbox summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:400}
+.note{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:clamp(20px,4vw,64px);margin-top:12px}
+.note .txt{white-space:pre-line;max-width:68ch}
+.note .txt p{margin:0 0 1.1em}
+.note .txt p.q{font-weight:500}
+.room:fullscreen{overflow-y:auto}
+@media(max-width:600px){.room header .who .ttl{display:none}}
+
+@media(max-width:960px){.wall{grid-template-columns:repeat(3,minmax(0,1fr))}.kits{grid-template-columns:repeat(3,minmax(0,1fr))}.works{grid-template-columns:repeat(2,minmax(0,1fr))}.two,.note{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.herohead{grid-template-columns:minmax(0,1fr)}.poem{text-align:left}.works{grid-template-columns:minmax(0,1fr)}.stats,.made{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.books li{grid-template-columns:4.5em minmax(0,1fr)}.books li .mute{grid-column:2}.menu a{padding:10px 8px;font-size:14px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.frame img,.work img,.kit .pic img{transition:none}}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+  <a class="logo" href="#top"><img src="img/logo.png" alt="DP&amp;E" width="400" height="140"><span>아홉 번째 이야기</span></a>
+  <div class="menu"><a href="#about">About</a><a href="#profile">Profile</a><a href="#exhibition">Exhibition</a><a href="#history">History</a><a href="#review">Review</a></div>
+</div></nav>
+
+<section class="hero" id="top"><div class="wrap">
+  <div class="herohead">
+    <div>
+      <div class="kicker"><span class="stripe"><i></i><i></i><i></i></span><span class="num">2026</span><span>DP&amp;E 포트폴리오</span></div>
+      <h1>아홉 번째 이야기</h1>
+      <p class="mute" style="margin:14px 0 0">아주대학교 건축학과 사진소학회 · 참여 작가 <span class="num">18</span>명</p>
+    </div>
+    <p class="poem">DSLR과 좋은 장비가 없어도<br>평소에 똥손이라 놀림받아도<br>사진에 대한 지식이 없다 해도<br><b>어떻게든 찍어봅시다.</b></p>
+  </div>
+</div></section>
+
+<section class="band" id="about"><div class="wrap">
+  <h2>About</h2>
+  <div class="two">
+    <div class="prose">
+      <h3 style="margin-bottom:16px">어떻게든 찍어봅시다.</h3>
+      <p>올해 초, 디피엔이가 소학회 활동을 잠시 쉬어간다는 소식을 들었습니다. 매년 이어오던 포트폴리오 제작이 중단되는 것이 아쉬워 졸업생들과 힘을 모았고, 그동안 아쉬웠던 부분들을 보완하고 더 좋은 책을 만들고 싶은 욕심을 더해 아홉 번째 이야기를 완성했습니다.</p>
+      <p>각자의 일을 하면서 시간을 내어 책을 만드는 일이 결코 쉽지는 않았지만, 많은 분들의 참여와 도움 덕분에 한층 더 풍성한 포트폴리오를 완성할 수 있었습니다.</p>
+      <p>양장본으로도 만들고 싶고, 내지도 더 좋은 종이를 쓰고 싶은 수많은 욕심은 내년에 있을 열 번째 이야기를 위해 잠시 미뤄두고 이만 마무리하려 합니다. 어떻게든 찍었으니, 어떻게든 만들어 봅시다.</p>
+      <p class="sign">박태선</p>
+    </div>
+    <div>
+      <p style="margin-top:0">본래 Developing(현상), Printing(인화), Enlarging(확대), DP&amp;E란 사진점을 의미합니다.</p>
+      <p>우리는 Discussion(논의), Photography(사진), Entertainment(오락). 사진과 영상도 찍고 문화와 예술을 즐기며 이에 대해 서로 의견을 공유하고 공감하는 아주대학교 건축학과 사진 소학회입니다.</p>
+      <p style="margin-bottom:0">DP&amp;E 로고의 세 가지 색상은 사진의 역사와 함께해 온 세 필름 브랜드에서 영감을 얻었습니다.</p>
+      <div class="colors">
+        <div><span><b>AGFAPHOTO</b><span class="mute small num">CMYK 18 98 100 0</span></span><img src="img/film-agfa.png" width="420" height="165" alt="아그파 필름 아이콘" loading="lazy"></div>
+        <div><span><b>KODAK</b><span class="mute small num">CMYK 8 38 88 0</span></span><img src="img/film-kodak.png" width="420" height="153" alt="코닥 필름 아이콘" loading="lazy"></div>
+        <div><span><b>FUJIFILM</b><span class="mute small num">CMYK 78 20 81 0</span></span><img src="img/film-fuji.png" width="420" height="157" alt="후지필름 필름 아이콘" loading="lazy"></div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="profile"><div class="wrap">
+  <h2>Profile <span class="mute" style="font-size:16px;font-weight:300;margin-left:8px">WHATEVER KIT</span></h2>
+  <div class="tools" id="tools"></div>
+</div></section>
+
+<section class="band" id="exhibition"><div class="wrap">
+  <h2>Exhibition</h2>
+  <div class="wall" id="wall" style="margin-top:0"></div>
+</div></section>
+
+<section class="band" id="history"><div class="wrap">
+  <h2>History</h2>
+  <div class="film">
+    <img src="img/history-1.jpg" alt="DP&amp;E 활동 사진 필름 스트립 1" width="2000" height="225" loading="lazy">
+    <img src="img/history-2.jpg" alt="DP&amp;E 활동 사진 필름 스트립 2" width="2000" height="235" loading="lazy">
+    <img src="img/history-3.jpg" alt="DP&amp;E 활동 사진 필름 스트립 3" width="2000" height="242" loading="lazy">
+  </div>
+  <figure class="group" style="margin:0 0 clamp(36px,5vw,64px)"><img src="img/group-1.jpg" alt="DP&amp;E 글자판을 들고 찍은 단체 사진" width="2000" height="951" loading="lazy"></figure>
+  <div class="two">
+    <div>
+      <h3 style="margin-bottom:14px">함께한 기록</h3>
+      <div class="stats">
+        <div><span class="big num">9년 2개월</span><small>2017.09.19 – 2026.11.30</small></div>
+        <div><span class="big num">9권</span><small>발행 권수</small></div>
+        <div><span class="big num">153명</span><small>함께한 사람들</small></div>
+      </div>
+      <h3 style="margin:28px 0 8px">아홉 번째 이야기를 만들며</h3>
+      <dl class="made">
+        <div><dt>작업 기간</dt><dd class="num">119일</dd></div>
+        <div><dt>참여 작가</dt><dd class="num">18명</dd></div>
+        <div><dt>사진</dt><dd class="num">214장</dd></div>
+        <div><dt>총 페이지</dt><dd class="num">174페이지</dd></div>
+        <div><dt>내지</dt><dd>랑데뷰 <span class="num">105g</span></dd></div>
+        <div><dt>판형</dt><dd class="num">220 × 210mm</dd></div>
+      </dl>
+    </div>
+    <ol class="books" id="books"></ol>
+  </div>
+</div></section>
+
+<section class="band" id="review"><div class="wrap">
+  <h2>Review</h2>
+  <div class="empty"><p style="margin:0 0 6px;color:var(--ink)">아직 등록된 후기가 없습니다.</p><p class="small" style="margin:0">책과 전시를 본 분들의 후기를 이곳에 모아 보여줍니다.</p></div>
+</div></section>
+
+<footer><div class="wrap">
+  <span class="stripe" style="margin-bottom:8px"><i></i><i></i><i></i></span>
+  <p>아주대학교 건축학과 사진소학회 DP&amp;E · 2026 포트폴리오 [아홉 번째 이야기] · 초판 1쇄 2026.11.30</p>
+  <p>편집 김가연 김민성 김지운 박태선 손은지 이준원</p>
+  <p>© 정선우 박진혁 송기륜 김태원 손은지 김주희 김채윤 유승관 이승하 김민주 노연아 이준원 김지운 김가연 박상은 박태선 김민성 강민정, 2026. 모든 사진의 저작권은 각 작가에게 있습니다.</p>
+</div></footer>
+
+<div class="room" id="room" role="dialog" aria-modal="true" aria-labelledby="roomTitle">
+  <header><div class="wrap">
+    <span class="who"><span class="num" id="roomNo"></span><b id="roomWho"></b><span class="ttl mute" id="roomTitle"></span></span>
+    <button class="btn" id="prevArtist" aria-label="이전 작가">←</button>
+    <button class="btn" id="nextArtist" aria-label="다음 작가">→</button>
+    <button class="btn" id="fsBtn" aria-label="전체화면">전체화면</button>
+    <button class="btn" id="closeRoom">닫기</button>
+  </div></header>
+  <div class="stage">
+    <div class="book" id="book" aria-live="polite">
+      <div class="pg L" id="pL" role="img"></div><div class="pg R" id="pR" role="img"></div>
+      <div class="leaf" id="leaf"><div class="face front" id="lf"></div><div class="face back" id="lb"></div></div>
+    </div>
+    <div class="pbar"><button class="btn" id="prevPh" aria-label="이전 페이지">←</button><span class="num" id="phIdx"></span><button class="btn" id="nextPh" aria-label="다음 페이지">→</button></div>
+    <div class="thumbs" id="thumbs"></div>
+    <p class="hint">페이지를 누르거나 옆으로 밀어서 넘기세요 · 키보드 ← →</p>
+  </div>
+  <details class="txtbox">
+    <summary>책에 실린 글 텍스트로 보기</summary>
+    <div class="note">
+      <div><h3 id="noteName"></h3><p class="small mute" style="margin:6px 0 0">책 <span id="notePages" class="num"></span>쪽</p></div>
+      <div class="txt" id="noteTxt"></div>
+    </div>
+  </details>
+</div>
+
+<script>
+{
+const P={"a01":[["01",1229,922],["02",589,443],["03",589,443],["04",569,760],["05",615,428],["06",688,922],["07",593,444],["08",593,444],["09",689,923],["10",568,758],["11",615,461],["12",592,444],["13",589,442],["14",1230,924],["15",688,922]],"a02":[["01",591,1135],["02",592,1137],["03",379,1135],["04",379,1135],["05",379,1135],["06",591,923],["07",592,922],["08",1229,922],["09",1229,922],["10",800,1200],["11",1229,922],["12",1229,922],["13",1072,1072],["14",1071,1072]],"a03":[["01",1229,820],["02",320,479],["03",317,479],["04",320,479],["05",319,479],["06",318,476],["07",320,479],["08",873,1305],["09",873,1305],["10",873,1225],["12",1229,820],["13",873,1305],["14",1229,820],["15",1229,820]],"a04":[["01",1229,883],["02",599,882],["03",599,883],["04",631,632],["05",386,385],["06",386,385],["07",386,385],["08",1229,883],["09",1229,883],["10",959,1198],["11",599,883],["12",599,883]],"a05":[["01",398,596],["02",398,596],["03",397,595],["04",398,595],["05",399,596],["06",398,596],["07",1230,597],["08",398,595],["09",397,595],["10",399,595],["11",398,595],["12",1229,595],["13",397,596],["14",398,595],["15",397,596],["16",1230,595]],"a06":[["01",1229,922],["02",881,1305],["03",600,905],["04",600,903],["05",600,903],["06",599,904],["07",1600,758]],"a07":[["01",1377,792],["02",799,1198],["03",908,1305],["04",1229,821],["05",1377,605],["06",1378,606],["07",390,390],["08",390,390],["09",390,389]],"a08":[["01",367,368],["02",366,366],["03",368,366],["04",898,1198],["05",900,1199],["06",901,1200],["07",1198,901],["08",900,1199],["09",1198,900],["10",1198,899]],"a09":[["01",1229,820],["02",880,1305],["03",1377,631],["04",1377,631],["05",1230,822],["06",1229,822],["07",1230,821],["08",1229,820],["09",1231,821],["10",880,1305]],"a10":[["01",682,493],["02",656,402],["03",684,544],["04",682,415],["05",454,682]],"a11":[["01",1229,877],["02",568,757],["03",568,757],["04",1167,831],["05",386,580],["06",386,579],["07",386,579],["08",386,573],["09",569,853],["10",570,815],["11",568,851],["12",568,852],["13",567,757],["14",570,759],["15",568,757],["16",568,757]],"a12":[["01",473,592],["02",959,1198],["03",473,710],["04",959,1198],["05",473,710],["06",959,1198],["07",473,710],["08",959,1198]],"a13":[["01",1230,984],["02",849,566],["03",900,602],["04",875,584],["05",875,456],["06",799,1198],["07",1229,820],["08",731,913],["09",468,468],["10",619,551],["11",579,666],["12",1229,1052],["13",937,1027],["15",787,984],["16",734,1100]],"a14":[["01",1230,694],["02",442,442],["03",444,442],["04",829,1198],["05",463,694],["06",567,795],["07",1062,1305],["08",993,1305],["09",883,856],["10",1009,568],["11",800,1198]],"a15":[["01",1230,876],["02",801,1198],["03",1229,1305],["04",1166,875],["05",1166,780],["06",914,1198],["07",1166,780],["08",1166,780]],"a16":[["01",1377,1188],["02",1166,875],["03",1229,1198],["04",971,971],["05",756,1009],["06",392,522],["07",757,1009],["08",392,521],["09",348,875],["10",1167,875]],"a17":[["01",1229,876],["02",569,570],["03",1323,1305],["04",909,1305],["05",909,1305],["06",1166,875],["07",909,1305],["08",1166,875],["09",910,1305],["10",909,1305]],"a18":[["01",1230,877],["02",909,1305],["03",317,316],["04",1166,778],["05",551,611],["06",551,734],["07",961,1305],["08",923,616]]};
+const A=[
+{n:'정선우',t:"This isn't the ice land",pg:'012–021',x:['얼음의 나라(아이슬란드)에 갔다.\n돌아와 보니 그곳은 색의 나라였다.','초록과 검정, 그 사이사이 금빛 풀밭.\n불이 지나간 땅에 이렇게 많은 색이 숨어 있을 줄은 몰랐다.','폭포도 참 많았다.\n물은 아래로 떨어지는데 하늘은 높이 파랬다.','차가운 물속에도\n산이 하나 더 살았다.','바다에 닿은 푸른 얼음은\n주황빛 햇살에 조금씩 조금씩 제 모양을 내려놓았다.','낯선 땅의 풍경마다 감탄하기 바빴는데\n양들은 늘 보던 풍경이라는 듯 눈길 한 번 없이 풀만 뜯었다.','불과 얼음이 맞닿다 갈라진 자리,\n그 앞에서는 말이 저절로 줄었다.','바람은 매서운데\n노랗게 굳은 땅에서 매캐한 달걀 냄새가 올라오니 이상하게도 포근했다.','여기서는 비 갠 뒤에도, 폭포 곁에서도\n해만 나면 무지개가 마중을 나왔다.','초록은 낮에는 땅에 머물고,\n밤에는 하늘로 올라갔다.']},
+{n:'박진혁',t:'WBDD! (와바다다!)',pg:'022–031',x:['아이들이 노는 모습이 보기 좋았다.\n특히 형제라 짓궂었는데, 동생이 한 대 맞고 울고 말았다.\n전 세계 형제, 남매 다 똑같구나..?','산으로 둘러싸인 바다 페라스트 해변\n공룡이 뛰놀던 시절에는 분명 산이었을 거다.\n산의 기울기는 바다까지 이어져 가파르게 내려가 끝도 없이 이어졌다.','이곳의 모든 곳은 쉼터이자, 수영장, 놀이터였다.\n해가 진 후 페라스트 해변.','해가 넘어가는 시간\n엄마가 섬 그늘에\n산등성이 실루엣과 바다','바다를 한껏 불태우고 있는 중','페라스트 서쪽 하늘 해는 마지막을 향해 이글거리고 있다.']},
+{n:'송기륜',t:'그들은 무엇을 보고 있을까?',pg:'032–041',x:['낯선 도시를 걷다 보면, 때때로 하나의 그림처럼 완성된 풍경을 마주한다. 누군가는 어딘가를 바라보고, 누군가는 기다리며, 또 다른 누군가는 그저 지나간다. 특별할 것 없는 일상의 움직임이지만, 그들이 놓인 자리와 주변의 풍경은 우연히 하나의 질서를 만들어낸다.','나는 그 순간에 시선을 멈춘다.','서로 다른 시간을 살아가는 사람과 풍경이, 단 한 번의 우연으로 하나의 장면이 되는 순간이다. 그들은 자신이 그 장면의 일부가 되었다는 사실을 알지 못한다. 나 역시 그들이 무슨 생각을 하는지, 무엇을 기다리는지 알 수 없다.','나에게 사진을 찍는다는 것은 그 우연한 질서를 발견하고, 다시는 같은 모습으로 마주할 수 없는 순간을 붙잡는 일이다.','그들은 무엇을 보고 있을까.\n그리고 나는 그들을 통해 무엇을 보고 있었을까.','1. 시선 - 원망 혹은 장난\n2. 시선 - 통찰\n3. 시선 - 뜻밖의 응답\n4. 시선 - 허락된 고요\n5. 시티즌 - 도시의 이면\n6. 시티즌 - 도시보다 큰 순간\n7. 시티즌 - 저무는 것들을 바라보며\n8. 시티즌 - 하루를 손에 쥐고\n9. 당신의 옆에서\n10. 당신의 뒤에서\n11. 그들은 무엇을 기다릴까-1\n12. 그들은 무엇을 기다릴까-2\n13. 빛의 끝에서, 어둠의 시작에서\n14. 빛은 머물고, 사람은 지나가고']},
+{n:'김태원',t:'어디로든 떠나야 한다.',pg:'042–049',x:['"We travel not to escape life, but for life not to escape us."','어둠 속에서 바라본 바깥 풍경은 유난히 밝다. 그 사이를 스쳐 가는 수많은 그림자, 잠시 가려지는 풍경 그리고 그 너머에 여전히 존재하는 밝음. 닿지 못하는 곳을 바라보는 일은 어쩌면 그곳으로 향하는 일만큼이나 의미 있는 일인지도 모른다. 멀리 있는 무언가를 마음에 두고, 그것을 향해 오늘을 걸어간다. 언젠가 그곳에 닿기를 바라면서도, 그곳을 바라보며 걷는 지금의 순간을 잃지 않기를.','#시차.','수많은 발걸음이 하나의 거리를 채운다. 누군가에게는 매일 오가는 익숙한 길이, 누군가에게는 오래도록 기억하고 싶은 낯선 풍경이 된다. 어쩌면 내가 떠나고 싶은 건 새로운 장소만이 아니라, 익숙한 세상이 낯설게 빛나는 순간인지도 모른다.','#우연.','모든 순간이 바라는 모습으로 찾아오는 것은 아니다. 때로는 뜻밖의 일이 발걸음을 멈춰 세우고, 그때는 고단하기만 했던 시간이 훗날 가장 먼저 꺼내는 이야기가 되기도 한다. 오래도록 기억에 남는 것은 언제나 행복했던 장면만은 아니다.','#무념무상.','초록은 끝없이 이어지고, 그 사이로 생각들도 흩어진다. 아무 일도 일어나지 않은 것 같은데, 그날의 풍경은 이상하리만큼 오래 남는다.','#고요.','수많은 목소리와 발걸음이 머물렀던 자리에 홀로 서 있다. 모두가 함께하기 위해 만들어진 곳에서 오롯이 혼자가 되는 순간. 비어 있는 풍경은 때로 무엇으로도 채울 수 없는 특별한 감각을 남긴다.','#여유.','어디에도 서두르지 않는 오후가 있다. 낯선 도시의 한편에 앉아 시간은 가는 줄도 모른 채 흘러가는 풍경을 바라본다. 쉼 없이 흘러가는 일상 속에서, 아무것도 하지 않아도 되는 하루를 꿈꾼다.','#낯—섦.','새로운 풍경을 향하는 길은 아무리 어둡더라도 환상적이다. 아직 알지 못하는 세계가 있다는 사실, 그곳에서 마주할 낯선 순간들을 생각하면 오래도록 설렘을 잃지 않는다.','#낯—익음.','낯선 곳에서 오래 알고 있던 것들을 만난다. 늘 보던 모습인데도 이곳에서는 처음처럼 새롭고, 처음 보는 풍경인데도 어딘가 오래전부터 알고 있던 듯하다. 낯선 것들이 조금 익숙해지고, 익숙했던 것들은 조금 낯설어져 있다. 세상에는 아직 내가 만나지 못한 풍경들이 남아 있다. 그 풍경들이 있는 한, 나의 여행은 끝나지 않는다.']},
+{n:'손은지',t:'툭',pg:'050–057',x:['"툭"\n찍은 사진','나뭇잎 그림자 좋아 — 툭\n창밖 풍경 좋아 — 툭\n파라솔 알록달록 귀여워 — 툭\n라오스 길거리 재밌어 — 툭\n표지판 그림자 — 툭\n홍콩 분위기 가득 — 툭\n그냥, 가볍게 — 툭']},
+{n:'김주희',t:'전환',pg:'058–063',x:['별양동\n구의동\n가을.겨울.봄.여름']},
+{n:'김채윤',t:'잊고 있던 시선',pg:'064–069',x:['나의 올림푸스 카메라 렌즈가 고장 난 핑계인지 현실이 바쁜 탓인지 카메라를 손에 잡지 않은 지 1년 반이 넘어가고 있었다.','왠지 오랜만의 여행에 카메라가 없으면 안 될 것만 같아서 아빠의 오래된 똑딱이 카메라로 남긴 일본 여행 사진. 잊고 있던 사진에 대한 내 감성과 열정을 다시금 느끼며!']},
+{n:'유승관',t:'Home sweet home',pg:'070–077',x:['랜선 집들이\n집에서 노을 구경\n집 앞 강아지\n집 앞 올림픽공원 산책\n집 앞 한강공원 산책']},
+{n:'이승하',t:'뒤죽박죽 나의 유럽.',pg:'078–087',x:['#2025.08.24 · Tančící dům (Dancing House), Praha','나를 다치게 한 주범. 건축가라면 꼭 봐야 한다는 생각에 위험한 곳으로 가버렸다. 시차 적응을 못 한 비몽사몽의 상태에서는 이 인근을 절대 가면 안 되겠다는 교훈을 얻을 수 있었던 곳,,, 그나저나 멋있긴 진짜 멋있네!!','#2026.08.21 · Carmelite Church (Karmeliterkirche), Wien','유럽은 동네 성당마저 너무 멋들어진다. 하도 이곳저곳 많이 들어가서 어디서 찍은 사진인지 헷갈릴 정도이다. 국내 성당도 이런 퀄리티의 공간이라면 천주교를 믿게 될 것 같다. 정말 Holy해서 나의 모든 기도에 응답을 받을 것만 같은 믿음이 저절로 생기는 힘을 가진 곳이다.','#2025년의 프라하와 2026년의 프라하','첫 유럽여행에서 제대로 고생했지만 이렇게 예쁜데 어찌 원망하리... 그 고생을 다 잊어버리고 다시 떠난 나의 진짜 첫 유럽여행을 제대로 만끽하고 왔다고 할 수 없을 뻔했다. 이번엔 체코의 물갈이가 나를 또 방해했다. 그나마 뮌헨으로 넘어가면서 증상이 시작돼서 도움을 받을 수 있었으니 다행이었지...\n모든 영광을 독일시 뮌헨군에 사는 박진혁 씨에게 돌립니다. (꾸벅)','#2025.08.26 · Český Krumlov','부상당한 다리를 이끌고 어찌어찌 올라간 Český Krumlov의 한 언덕배기. 관광지를 돌아다닐 수 없으니 전경이라도 봐야 한다는 굳은 의지로 열심히 올라왔다. 숙소에서 가까웠으니 망정이지... 진짜 집콕만 하고 있을 뻔했네!!','#2026.08.19 · Festung Hohensalzburg, Salzburg','디즈니 속으로 들어온 것 같았던 잘츠부르크의 호엔잘츠부르크 성. 정말 너무 높아서 무서웠지만 풍경을 예쁘게 담아내는 건 성공했다. 당근한 뉴오토보이의 렌즈에 뭐가 묻어 있는 건지 약간 어두운 얼룩이 있어 아쉬울 따름이다. 이걸 핑계로 새로운 필름 카메라를 마련하는 거 아닌가 모르겠다. 아, 코닥 갖고 싶다...ㅎ','#2025.08.15 · Jindřišská věž 옆의 거리, Praha','다치기 전이었는지 이후였는지 기억이 안 나지만 아마 다치기 전이었던 것 같기도 하다. 살짝 몽롱한 정신으로 필름에 프라하를 담아내느라 정신없던 첫날. 유럽의 관광엽서처럼 예쁘게 나와서 꽤나 뿌듯했다.','#2025.08.27 · Stephansplatz, Wien','다친 나 대신 남동생이 필카를 들고 나가 찍어온 사진. 반사된 햇빛에 살짝 뿌옇게 나와 슈테판 광장이 아련하게 담겨 더 마음에 들었다.','#2026.08.18 · Residenz München','이 화려한 비주얼을 이길 곳은 없을 것 같다. 내년에 또 봐도 이날의 감동이 여전할까?','#2026.08.23 · Schloss Schönbrunn, Wien','출국하는 날, 쇤부른 궁의 Gloriette Schönbrunn을 구경하러 올라가는 길에 만난 귀여운 장면. 찰나의 순간을 필름에 담을 수 있어서 정말 행복했다.']},
+{n:'김민주',t:'여름날 미야코지마에 다녀온 기억',pg:'088–093',x:['아라구스쿠 해변에는\n도토리 대신\n산호를 들고\n가을을 기다리는\n다람이가 있다']},
+{n:'노연아',t:'스위스에서 생긴 일',pg:'094–101',x:['1. 환승 비행기 놓치기\n2. 캐리어 누락되기\n3. (인생 처음이자 마지막) 패러글라이딩 타기\n4. 거대한 자연에 압도되기\n5. 미움과 사소한 고민은 부질없음을 느끼기\n6. 행복하다 x 999999999\n7. 스위스인 친구 사귀기','Grindelwald · Rodelbahn Oeschinensee · Lauterbrunnen · Lucerne · Pavillon Le Corbusier · Zurich']},
+{n:'이준원',t:'Zoom IN - Zoom OUT',pg:'102–109',x:['#망원렌즈 (Telephoto Lens)','일반 표준 렌즈보다 초점 거리가 길어 멀리 있는 피사체를 가깝고 크게 확대하여 촬영할 수 있는 렌즈. 멀리 있는 배경이 피사체 쪽으로 가까워진 것처럼 보여 원근감이 압축되는 독특한 시각적 효과를 줍니다.']},
+{n:'김지운',t:'아름다운 장면들',pg:'110–119',x:[]},
+{n:'김가연',t:'지나친 것들의 초상',pg:'120–129',x:['사진을 찍을 때 흥미로운 점은\n잠시나마 내가 아닌 타인에게 몰입하게 된다는 것이다.','타인의 시선을 따라가다 보면\n때론 재미있는 장면을 만나기도 한다.','누군가의 순간을\n영원히 붙잡는 일도 가능하다.','카메라를 들고 있지 않은 일상 속 나는\n내 곁을 지나치는 많은 타인에게 관심이 없다.','지하철의 소음에도,\n아침부터 눈살 찌푸리며 밀치는 사람들에게도\n웬만한 잡음에는 흔들릴 일이 없고\n나는 뒤돌아보지 않는다.','하지만 사진을 찍는 아주, 아주 짧은 순간에는\n누군지도 모르는 프레임 속 사람들을 응시하고\n그들의 시선에 휩쓸려간다.','그래서 내가 찍은 사진들은\n평소에 쉽게 지나쳐버리는 모든 것들이고\n그들의 얼굴을 담은 초상이다.']},
+{n:'박상은',t:'여행지에서 만난 인상 깊은 순간들',pg:'130–137',x:['차분한 분위기의 바르셀로나 파빌리온 수공간에 강아지(개)가 뛰어 들어가 장난치고 있다. 난감해하는 노부부.','주변 극장에서 정명훈 오케스트라 공연을 관람했다. 나는 졸았고, 엄마는 제일 인상 깊은 시간이었다고 한다.. 암튼 성공!','엄마가 그림을 이렇게 좋아하는지 몰랐다.','거동이 불편하신 할머니를 할아버지가 업어서 바다에 데려갔다. 달달한 모습.','바다는 언제나 멋지다.','여행지에서 우연히 만난 버스킹은 심장을 뛰게 한다!','멀리서 보면 희극, 가까이에서 보면 비극']},
+{n:'박태선',t:'Field of View',pg:'138–145',x:['Barbican, London · Prague · Medenec, Czech · Barcelona · MACBA, Barcelona']},
+{n:'김민성',t:'뭐? 여행을 가는데 카메라를 안 가져간다고?',pg:'146–155',x:['어깨가 결리고 몸이 무겁다. 렌즈 포함하면 한 근을 아득히 뛰어넘는 카메라를 몸에 지니고 여행한다는 건 쉽지 않은 일이 되었다. 처음 소학회를 만들 때의 초심으로 돌아가 어떻게든 찍어보자는 마음으로 오직 휴대폰과 묵직한 보조배터리를 챙겼고, 어차피 실사출력 따위 하지 않을 것, 기껏 해봐야 SNS에 올리면 그만이라는 배짱으로 무려 4,300장의 사진을 찍었다.','집에 와서 컴퓨터로 확인해 보니, 앗! 건질 게 없다.','Central Park · Little Italy · High Line · 5Av-37St · MoMA, New York\nNiagara Falls, Ontario · Yosemite Valley View, California · Grand Canyon Moran Point, Arizona · Paris, Las Vegas · The Getty, Los Angeles']},
+{n:'강민정',t:'노는 게 젤 좋아',pg:'156–163',x:['#2025.12 스페인, 톨레도에서','청첩장에 넣을 사진을 찍겠다고 스페인까지 갔다. 그러다 건축하는 사람이라면 톨레도는 꼭 가봐야 한다길래 냅다 일정에 추가했다. 사실 톨레도에 뭐가 있는지도 제대로 모르고 갔는데, 이번 여행에서 가장 마음에 들었던 곳 중 하나가 됐다. 좁고 구불구불한 골목에 오래된 건물들이 빼곡하게 들어서 있는데, 진짜 동화 속 마을에 들어온 것 같았다.','특히 좋았던 건 도시 전체에 옛날 유럽의 모습이 그대로 남아 있다는 것. 평소에는 건물만 보면 일 생각부터 나는데, 여기서는 그냥 구경하는 것만으로도 좋았다. 분명 청첩장 사진을 찍으러 떠난 여행이었는데, 정작 카메라에는 우리보다 건물 사진이 더 많았다. 그래도 톨레도는 정말 안 갔으면 아쉬웠을 곳!','2025.12 스페인, 바르셀로나 파빌리온에서\n2025.05 스위스, 이젤트발트에서\n2025.05 스위스, 리기산 정상에서\n2025.12 스페인, 바르셀로나']}
+];
+const BOOKS=[[2017,'첫 번째 이야기'],[2018,'두 번째 이야기'],[2019,'세 번째 이야기'],[2020,'네 번째 이야기'],[2021,'다섯 번째 이야기'],[2022,'여섯 번째 이야기'],[2023,'일곱 번째 이야기'],[2024,'여덟 번째 이야기'],[2026,'아홉 번째 이야기']];
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const $=id=>document.getElementById(id);
+const ph=(i)=>P['a'+pad(i)]||[];
+const src=(i,f)=>`img/a${pad(i)}-${f[0]}.jpg`;
+const img=(i,f,alt,lazy=true)=>`<img src="${src(i,f)}" width="${f[1]}" height="${f[2]}" alt="${esc(alt)}"${lazy?' loading="lazy"':''} decoding="async">`;
+/* cover photo: first landscape-ish or first */
+const cover=i=>ph(i)[0];
+
+$('wall').innerHTML=A.map((a,k)=>{const i=k+1;return `<button class="frame" data-a="${i}" aria-label="${esc(a.n)} 「${esc(a.t)}」 보기">${img(i,cover(i),a.n+' 대표 사진',true)}<span class="tag"><span>${esc(a.n)}</span><span class="num">${pad(i)}</span></span></button>`}).join('');
+/* WHATEVER KIT: positions follow the book spread (pages 10-11), percent of the spread, title band trimmed */
+const T=[[4.4,29.56,8.35,11.111,"운전은 매일 6시간, 셔터는 한순간",8.6,42.034,434,276],[15.9,19.392,8.1,12.264,"가벼운 게 좋아",19.75,33.229,421,304],[27.0,30.713,7.0,13.312,"잠깐! 렌즈 닦으셨나요?",30.85,45.702,363,330],[36.5,18.134,6.3,12.893,"렌즈 말고 보조배터리 챙겨!",40.25,33.333,328,320],[7.15,51.363,7.75,9.644,"필름 현상소 추천받아요",11.5,62.683,403,239],[19.1,45.073,5.65,20.126,"내년에도 만나요!",21.75,66.457,294,499],[35.9,48.218,7.2,11.321,"X-T100 이제 안녕",39.6,61.426,374,280],[5.25,71.069,8.55,15.514,"사랑해요 어도비",9.15,87.841,445,385],[22.2,71.908,4.2,16.771,"배터리 충전 까먹지 말 것",24.35,90.252,219,416],[33.4,68.134,7.7,15.933,"보정 전은 공개하지 않습니당",36.95,86.059,400,394],[59.25,16.247,7.15,13.103,"다시 열심히 찍을 테다",63.1,32.285,371,325],[73.8,13.941,7.7,9.539,"먼지는 나의 적",77.9,26.205,400,237],[67.6,35.639,12.4,16.143,"고래와 함께라면 어디든 끄떡없어",73.8,53.878,644,400],[83.7,25.472,11.1,15.199,"캐논보다는 코닥인 건가",89.0,42.034,577,377],[56.1,51.782,7.3,15.514,"일단 찍어",59.45,69.078,379,385],[75.3,55.765,15.0,12.159,"카메라가 없을 땐 빌려서 찍자",87.25,66.143,700,270],[61.7,73.375,14.3,14.675,"소니 사고 싶다",67.15,90.881,700,343],[87.2,72.956,7.3,12.998,"필름을 넉넉히 챙기자",90.9,88.05,380,322]];
+const OWN=[1, 5, 16, 17, 6, 14, 4, 2, 12, 18, 7, 13, 15, 9, 11, 8, 3, 10]; /* tool i (book order) belongs to member OWN[i] */
+const tmq=matchMedia('(max-width:700px)');
+/* every visit gets its own seed; tools are dropped one by one at random spots, nudged in size and kept clear of each other */
+const SEED=Math.floor(Math.random()*1e9);
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function drawTools(){
+  const box=$('tools'),BW=box.clientWidth||1200,phone=tmq.matches;
+  const fs=phone?12:Math.max(11,BW*.008);let res=null;
+  if(phone){let AR=1000/2000;for(let k=0;k<14&&!res;k++,AR/=1.07)res=layout(BW,BW/AR,fs,1,0,1);if(!res)res=layout(BW,BW/AR,fs,1,1,1)}
+  else{
+    /* the whole board fits one screen: height capped by the window, tools shrink until nothing touches */
+    const BH=Math.max(380,Math.min(BW/2,innerHeight-170));let sc=Math.min(1.15,Math.pow(BH/(BW/2.5),.85));
+    for(let k=0;k<16&&!res;k++,sc*=.95)res=layout(BW,BH,fs,0,0,sc);if(!res)res=layout(BW,BH,fs,0,1,sc);
+  }
+  box.innerHTML=`<div class="board" style="aspect-ratio:${BW/res.BH}">${res.out.join('')}</div>`;
+}
+function layout(BW,BH,fs,phone,force,sc){
+  const R=rng(SEED);
+  const order=T.map((_,i)=>i);for(let i=order.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+  order.sort((p,q)=>T[q][2]*T[q][3]-T[p][2]*T[p][3]+(R()-.5)*40);   /* bigger first, loosely */
+  const placed=[],pad=phone?14:BW*.011,out=[];let clash=false;
+  for(const i of order){
+    const [x,y,w,h,cap,cx,cy,iw,ih]=T[i];
+    let W=w/100*BW*(phone?2.7:sc)*(.86+R()*.28);const Hm=phone?BW*.42:BH*.26;let H=W*ih/iw;if(H>Hm){W*=Hm/H;H=Hm}
+    const bw=Math.max(W*1.06,cap.length*fs*.95),ch=fs*1.5,bh=H*1.06+6+ch;
+    let best=null,bestCost=1e18;
+    for(let k=0;k<1200;k++){
+      const cxp=bw/2+R()*(BW-bw),top=R()*(BH-bh);
+      const r={l:cxp-bw/2-pad,r:cxp+bw/2+pad,t:top-pad,b:top+bh+pad};
+      if(!phone&&r.l<BW*.525&&r.r>BW*.475)continue;            /* keep the book's gutter clear */
+      let cost=0;for(const p of placed){const ox=Math.min(r.r,p.r)-Math.max(r.l,p.l),oy=Math.min(r.b,p.b)-Math.max(r.t,p.t);if(ox>0&&oy>0)cost+=ox*oy}
+      if(cost<bestCost){bestCost=cost;best={cx:cxp,top,r}}if(cost===0)break;
+    }
+    if(!best||bestCost>0)clash=true;
+    if(!best)continue;
+    placed.push(best.r);
+    const o=OWN[i];
+    out.push(`<button class="tool" data-a="${o}" aria-label="${esc(A[o-1].n)} 「${esc(A[o-1].t)}」 보기" style="left:${(best.cx-W/2)/BW*100}%;top:${(best.top+H*.03)/BH*100}%;width:${W/BW*100}%;transform:rotate(${(R()-.5)*8}deg)"><img src="img/tool-${pad2(i+1)}.png" width="${iw}" height="${ih}" alt="${esc(cap)}" loading="lazy"></button><p class="tcap" data-a="${o}" aria-hidden="true" style="left:${best.cx/BW*100}%;top:${(best.top+H*1.06+6+ch/2)/BH*100}%;font-size:${fs}px">${esc(cap)}</p>`);
+  }
+  return clash&&!force?null:{out,BH};
+}
+const pad2=pad;
+let rz;const redo=()=>{clearTimeout(rz);rz=setTimeout(drawTools,150)};new ResizeObserver(redo).observe($('tools'));addEventListener('resize',redo);
+drawTools();tmq.addEventListener('change',drawTools);
+const bl=[];BOOKS.forEach(([y,t],j)=>{if(y===2026)bl.push(`<li class="gap"><span class="num">2025</span><span>쉬어간 해</span></li>`);bl.push(`<li class="${y===2026?'now':''}"><span class="yr num">${y}</span><b>포트폴리오 [${esc(t)}]</b><span class="mute small">${y===2026?'이번 책':''}</span></li>`)});
+$('books').innerHTML=bl.reverse().join('');
+
+let cur=1,idx=0,pages=[],busy=false;
+/* each artist's spreads in the printed book (spread index in the PDF) */
+const SP=[[7,11],[12,16],[17,21],[22,25],[26,29],[30,32],[33,35],[36,39],[40,44],[45,47],[48,51],[52,55],[56,60],[61,65],[66,69],[70,73],[74,78],[79,82]];
+const narrow=matchMedia('(max-width:700px)');
+const still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const url=s=>`url("sp/s${pad(s)}.jpg")`;
+function pagesOf(i){
+  const [s0,s1]=SP[i-1],out=[];const first=+A[i-1].pg.slice(0,3);
+  for(let s=s0;s<=s1;s++){const pL=first+(s-s0)*2;
+    if(narrow.matches){out.push({s,h:'l',label:`${pL}쪽`});out.push({s,h:'r',label:`${pL+1}쪽`})}
+    else out.push({s,h:'',label:`${pL}–${pL+1}쪽`})}
+  return out;
+}
+/* paint half of a spread onto an element: side 'l' or 'r' */
+function paint(el,s,side){if(s==null){el.style.backgroundImage='none';return}el.style.backgroundImage=url(s);el.style.backgroundPosition=side==='r'?'100% 0':'0 0'}
+function single(){return narrow.matches}
+function show(i){
+  idx=i;const p=pages[i],a=A[cur-1];
+  if(single()){paint($('pL'),p.s,p.h)}else{paint($('pL'),p.s,'l');paint($('pR'),p.s,'r')}
+  $('book').setAttribute('aria-label',`${a.n} 「${a.t}」 ${p.label}`);
+  $('phIdx').textContent=`${p.label} · ${i+1} / ${pages.length}`;
+  [...$('thumbs').children].forEach((b,j)=>b.classList.toggle('on',j===i));
+  const t=$('thumbs').children[i];if(t)t.scrollIntoView({block:'nearest',inline:'nearest'});
+  $('prevPh').disabled=i===0;$('nextPh').disabled=i===pages.length-1;
+  [i-1,i+1].forEach(k=>{if(pages[k]){const im=new Image();im.src=`sp/s${pad(pages[k].s)}.jpg`}});
+}
+function flip(dir){
+  const to=idx+dir;if(busy||to<0||to>=pages.length)return;
+  if(still()){show(to);return}
+  busy=true;const A0=pages[idx],B=pages[to],leaf=$('leaf');let kf;
+  leaf.className='leaf';
+  if(single()){
+    if(dir>0){paint($('lf'),A0.s,A0.h);paint($('lb'),null);paint($('pL'),B.s,B.h);kf=[{transform:'rotateY(0deg)'},{transform:'rotateY(-180deg)'}]}
+    else{paint($('lf'),B.s,B.h);paint($('lb'),null);kf=[{transform:'rotateY(-180deg)'},{transform:'rotateY(0deg)'}]}
+  }else if(dir>0){
+    leaf.classList.add('R');paint($('lf'),A0.s,'r');paint($('lb'),B.s,'l');paint($('pR'),B.s,'r');
+    kf=[{transform:'rotateY(0deg)'},{transform:'rotateY(-180deg)'}];
+  }else{
+    leaf.classList.add('L');paint($('lf'),A0.s,'l');paint($('lb'),B.s,'r');paint($('pL'),B.s,'l');
+    kf=[{transform:'rotateY(0deg)'},{transform:'rotateY(180deg)'}];
+  }
+  leaf.style.display='block';
+  const an=leaf.animate(kf,{duration:single()?650:850,easing:'cubic-bezier(.45,.05,.3,1)',fill:'forwards'});
+  an.onfinish=()=>{show(to);leaf.style.display='none';an.cancel();busy=false};
+}
+function jump(i){if(i===idx)return;if(Math.abs(i-idx)===1)flip(i-idx);else show(i)}
+function noteHTML(a){
+  if(!a.x.length)return '<p class="mute">글 없이 사진으로만 구성한 작업입니다.</p>';
+  return a.x.map(s=>s.startsWith('#')?`<p class="q">${esc(s.slice(1))}</p>`:`<p>${esc(s)}</p>`).join('');
+}
+function openRoom(n,keep){
+  cur=((n-1+18)%18)+1;const a=A[cur-1];
+  $('roomNo').textContent=`${pad(cur)} / 18`;
+  $('roomWho').textContent=a.n;$('roomTitle').textContent=a.t;
+  pages=pagesOf(cur);busy=false;$('leaf').style.display='none';
+  $('book').classList.toggle('single',single());
+  $('thumbs').innerHTML=pages.map((p,j)=>`<button data-t="${j}" aria-label="${p.label}"><span class="tw${p.h?' half '+p.h:''}"><img src="sp/s${pad(p.s)}.jpg" alt="" loading="lazy"></span></button>`).join('');
+  $('noteName').textContent=a.n;$('notePages').textContent=a.pg;
+  $('noteTxt').innerHTML=noteHTML(a);
+  show(keep&&keep<pages.length?keep:0);
+  const r=$('room');if(!r.classList.contains('open')){r.classList.add('open');document.body.style.overflow='hidden'}
+  r.scrollTop=0;
+  if(location.hash!=='#artist-'+pad(cur))history.replaceState(null,'','#artist-'+pad(cur));
+}
+/* full screen: only from a click; the frame may refuse it, the dark viewer still fills the window */
+const canFS=!!(document.fullscreenEnabled&&$('room').requestFullscreen);
+if(!canFS)$('fsBtn').hidden=true;
+function enterFS(){if(!canFS||document.fullscreenElement)return;try{const p=$('room').requestFullscreen();if(p&&p.catch)p.catch(()=>{$('fsBtn').hidden=true})}catch(e){$('fsBtn').hidden=true}}
+function exitFS(){if(document.fullscreenElement){try{document.exitFullscreen().catch(()=>{})}catch(e){}}}
+document.addEventListener('fullscreenchange',()=>{$('fsBtn').textContent=document.fullscreenElement?'창 모드':'전체화면'});
+$('fsBtn').onclick=()=>document.fullscreenElement?exitFS():enterFS();
+function closeRoom(){exitFS();$('room').classList.remove('open');document.body.style.overflow='';if(location.hash.startsWith('#artist-'))history.replaceState(null,'','#exhibition')}
+narrow.addEventListener('change',()=>{if($('room').classList.contains('open')){const keep=single()?idx*2:Math.floor(idx/2);openRoom(cur,keep)}});
+/* tap left/right half or swipe */
+let sx=null,sy=null;
+$('book').addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY});
+$('book').addEventListener('pointerup',e=>{if(sx===null)return;const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;
+  if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))flip(dx<0?1:-1);
+  else if(Math.abs(dx)<8&&Math.abs(dy)<8){const r=$('book').getBoundingClientRect();flip(e.clientX-r.left<r.width/2?-1:1)}});
+$('thumbs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)jump(+b.dataset.t)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){openRoom(+b.dataset.a);enterFS()}});
+$('closeRoom').onclick=closeRoom;
+$('prevArtist').onclick=()=>openRoom(cur-1);$('nextArtist').onclick=()=>openRoom(cur+1);
+$('prevPh').onclick=()=>flip(-1);$('nextPh').onclick=()=>flip(1);
+document.addEventListener('keydown',e=>{if(!$('room').classList.contains('open'))return;if(e.key==='Escape'&&!document.fullscreenElement)closeRoom();if(e.key==='ArrowRight')flip(1);if(e.key==='ArrowLeft')flip(-1)});
+
+const navObs=new IntersectionObserver(es=>{for(const en of es)if(en.isIntersecting)document.querySelectorAll('.menu a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+en.target.id))},{rootMargin:'-40% 0px -55% 0px'});
+['about','profile','exhibition','history','review'].forEach(id=>navObs.observe($(id)));
+function route(){const m=location.hash.match(/^#artist-(\d+)$/);if(m)openRoom(+m[1]);else if($('room').classList.contains('open'))closeRoom()}
+window.addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>
