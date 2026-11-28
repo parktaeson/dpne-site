@@ -119,6 +119,23 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--r);outline-offset:2
 .made div{padding:12px 12px 12px 0;border-bottom:1px solid var(--line)}
 .made dt{font-size:12.5px;color:var(--mute)}.made dd{margin:0;font-weight:400}
 
+.rv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:clamp(24px,4vw,64px);align-items:start}
+.rvform{display:grid;gap:6px;padding:clamp(18px,2.4vw,28px);background:var(--soft);position:sticky;top:84px}
+.rvform label{font-size:13px;color:var(--mute);margin-top:8px}
+.rvform input,.rvform textarea{font:inherit;font-size:16px;font-weight:400;color:var(--ink);background:var(--bg);border:1px solid var(--line);padding:10px 12px;border-radius:0;width:100%;resize:vertical}
+.rvform input:focus,.rvform textarea:focus{outline:2px solid var(--r);outline-offset:0;border-color:transparent}
+.rvbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px}
+.rvbtn{font:inherit;font-size:15px;font-weight:500;min-height:44px;padding:0 22px;border:0;background:var(--ink);color:var(--bg);cursor:pointer}
+.rvbtn:disabled{opacity:.5;cursor:default}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.rvlist{columns:2 260px;column-gap:16px}
+.rvcard{break-inside:avoid;margin:0 0 16px;padding:18px 18px 14px;border-top:3px solid var(--r);background:var(--bg);box-shadow:0 1px 0 var(--line),0 0 0 1px var(--line) inset}
+.rvcard:nth-child(3n+2){border-top-color:var(--y)}.rvcard:nth-child(3n){border-top-color:var(--g)}
+.rvcard p{margin:0 0 12px;white-space:pre-line;overflow-wrap:anywhere}
+.rvcard footer{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--mute);padding:0;border:0}
+.rvcard footer b{color:var(--ink);font-weight:500}
+.rvcard.mine{outline:2px dashed var(--line)}
+@media(max-width:800px){.rv{grid-template-columns:minmax(0,1fr)}.rvform{position:static}}
 .empty{border:1px dashed var(--line);padding:clamp(28px,4vw,56px);text-align:center;color:var(--mute)}
 footer{padding:36px max(5vw,16px);border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
 footer .wrap{display:grid;gap:6px}
@@ -259,8 +276,23 @@ details.txtbox summary{cursor:pointer;min-height:44px;display:flex;align-items:c
 </div></section>
 
 <section class="band" id="review"><div class="wrap">
-  <h2>Review</h2>
-  <div class="empty"><p style="margin:0 0 6px;color:var(--ink)">아직 등록된 후기가 없습니다.</p><p class="small" style="margin:0">책과 전시를 본 분들의 후기를 이곳에 모아 보여줍니다.</p></div>
+  <h2>Review <span class="mute" style="font-size:16px;font-weight:300;margin-left:8px">방명록</span></h2>
+  <div class="rv">
+    <form class="rvform" id="rvForm" novalidate>
+      <p style="margin:0 0 14px">책과 전시를 보고 남기고 싶은 말을 적어 주세요. 로그인은 필요 없어요.</p>
+      <label for="rvName">이름</label>
+      <input id="rvName" name="name" maxlength="20" placeholder="비워 두면 익명" autocomplete="nickname">
+      <label for="rvText">후기</label>
+      <textarea id="rvText" name="text" rows="5" maxlength="500" required placeholder="자유롭게 남겨 주세요"></textarea>
+      <div class="hp" aria-hidden="true"><label>웹사이트<input id="rvHp" tabindex="-1" autocomplete="off"></label></div>
+      <div class="rvbar"><span class="small mute" id="rvCount">0 / 500</span><button class="rvbtn" type="submit" id="rvBtn">남기기</button></div>
+      <p class="small" id="rvMsg" role="status" style="margin:10px 0 0;min-height:1.6em"></p>
+    </form>
+    <div>
+      <p class="small mute" id="rvInfo" style="margin:0 0 12px">후기를 불러오는 중…</p>
+      <div class="rvlist" id="rvList"></div>
+    </div>
+  </div>
 </div></section>
 
 <footer><div class="wrap">
@@ -468,6 +500,51 @@ document.addEventListener('keydown',e=>{if(!$('room').classList.contains('open')
 
 const navObs=new IntersectionObserver(es=>{for(const en of es)if(en.isIntersecting)document.querySelectorAll('.menu a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+en.target.id))},{rootMargin:'-40% 0px -55% 0px'});
 ['about','profile','exhibition','history','review'].forEach(id=>navObs.observe($(id)));
+
+/* Review: posts go to a Google Form (no sign-in), the list is the form's sheet published as CSV */
+const RV={form:'https://docs.google.com/forms/d/e/1FAIpQLSdu9nikjt2kEiv_eOEKRGwQgRcEF6GardFs8dDsiPAsRc313w/formResponse',
+  name:'entry.782229346',text:'entry.1065310052',
+  csv:'https://docs.google.com/spreadsheets/d/e/2PACX-1vSvqMMh66TiVamof0ngA3cJCHM0OdejX2BEe7HCoyaCqdKATytwl7kpk3grTQ752EFYPCnYGDAHSH_S/pub?gid=1616767352&single=true&output=csv'};
+function parseCSV(s){const rows=[];let row=[],f='',q=false;for(let i=0;i<s.length;i++){const c=s[i];
+  if(q){if(c==='"'){if(s[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+  else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'){row.push(f);rows.push(row);row=[];f=''}else if(c!=='\r')f+=c}
+  if(f||row.length){row.push(f);rows.push(row)}return rows}
+let rvRows=[],mine=[];
+function rvCard(r,isMine){const el=document.createElement('article');el.className='rvcard'+(isMine?' mine':'');
+  const p=document.createElement('p');p.textContent=r.text;const ft=document.createElement('footer');
+  const b=document.createElement('b');b.textContent=r.name||'익명';const d=document.createElement('span');d.textContent=isMine?'방금 · 반영 중':r.date;
+  ft.append(b,d);el.append(p,ft);return el}
+function rvRender(){const list=$('rvList');list.replaceChildren();
+  const shown=mine.filter(m=>!rvRows.some(r=>r.text===m.text&&r.name===(m.name||r.name)));
+  shown.forEach(m=>list.append(rvCard(m,true)));rvRows.forEach(r=>list.append(rvCard(r)));
+  const n=rvRows.length;$('rvInfo').textContent=n?`후기 ${n}개`:(shown.length?'':'아직 남겨진 후기가 없어요. 첫 후기를 남겨 주세요.')}
+async function rvLoad(){
+  const timer=setTimeout(()=>{if(!rvRows.length)$('rvInfo').textContent='후기를 불러오는 데 시간이 걸리고 있어요…'},10000);
+  try{const r=await fetch(RV.csv+'&t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;
+    const rows=parseCSV(await r.text());const h=rows.shift()||[];
+    const iN=h.findIndex(x=>x.trim()==='이름'),iT=h.findIndex(x=>x.trim()==='후기'),iD=0,iH=h.findIndex(x=>x.trim()==='숨김');
+    rvRows=rows.filter(c=>c[iT]&&c[iT].trim()&&!(iH>=0&&c[iH]&&c[iH].trim())).map(c=>({name:(c[iN]||'').trim(),text:c[iT].trim(),date:(c[iD]||'').split(' ').slice(0,3).join(' ').replace(/\.$/,'')})).reverse();
+    rvRender();
+  }catch(e){$('rvInfo').textContent='지금은 후기를 불러올 수 없어요. 잠시 뒤 다시 들어와 주세요.'}
+  clearTimeout(timer);
+}
+$('rvText').addEventListener('input',()=>{$('rvCount').textContent=`${$('rvText').value.length} / 500`});
+$('rvForm').addEventListener('submit',async e=>{e.preventDefault();
+  const name=$('rvName').value.trim(),text=$('rvText').value.trim(),msg=$('rvMsg');
+  if($('rvHp').value)return;
+  if(!text){msg.textContent='후기를 적어 주세요.';$('rvText').focus();return}
+  let last=0;try{last=+localStorage.getItem('rvLast')||0}catch(_){}
+  if(Date.now()-last<30000){msg.textContent='조금 뒤에 다시 남겨 주세요.';return}
+  $('rvBtn').disabled=true;msg.textContent='보내는 중…';
+  try{await fetch(RV.form,{method:'POST',mode:'no-cors',body:new URLSearchParams({[RV.name]:name,[RV.text]:text})});
+    try{localStorage.setItem('rvLast',Date.now())}catch(_){}
+    mine.unshift({name,text});rvRender();$('rvForm').reset();$('rvCount').textContent='0 / 500';
+    msg.textContent='고마워요! 다른 분들께는 몇 분 안에 보여요.';
+    setTimeout(rvLoad,60000);
+  }catch(err){msg.textContent='보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'}
+  $('rvBtn').disabled=false;
+});
+rvLoad();
 function route(){const m=location.hash.match(/^#artist-(\d+)$/);if(m)openRoom(+m[1]);else if($('room').classList.contains('open'))closeRoom()}
 window.addEventListener('hashchange',route);route();
 }
