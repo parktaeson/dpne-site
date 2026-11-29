@@ -60,6 +60,18 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--r);outline-offset:2
 .sign{text-align:right;max-width:62ch}
 .group{margin-top:clamp(32px,4vw,56px)}
 .group img{width:100%;height:auto}
+.gstack{margin:0 0 clamp(36px,5vw,64px)}
+.gstack .group{margin:0;position:relative}
+.gmore{position:absolute;left:50%;bottom:clamp(10px,2vw,22px);transform:translateX(-50%);width:clamp(40px,4.4vw,54px);height:clamp(40px,4.4vw,54px);border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);transition:background .2s}
+.gmore:hover,.gmore:focus-visible{background:rgba(0,0,0,.8)}
+.gmore:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.gmore svg{width:46%;height:46%;transition:transform .35s}
+.gstack.open .gmore svg{transform:rotate(180deg)}
+.gnext{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s ease}
+.gnext>div{overflow:hidden;min-height:0}
+.gstack.open .gnext{grid-template-rows:1fr}
+.gnext .group{padding-top:clamp(10px,1.4vw,16px)}
+@media(prefers-reduced-motion:reduce){.gnext,.gmore svg{transition:none}}
 .colors{display:grid;gap:14px;margin-top:24px}
 .colors div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:16px;align-items:end;border-left:1px solid var(--ink);padding-left:14px}
 .colors div>span{display:grid;gap:2px;padding-bottom:6px}
@@ -252,8 +264,10 @@ details.txtbox summary{cursor:pointer;min-height:44px;display:flex;align-items:c
     <img src="img/history-2.jpg" alt="DP&amp;E 활동 사진 필름 스트립 2" width="2000" height="235" loading="lazy">
     <img src="img/history-3.jpg" alt="DP&amp;E 활동 사진 필름 스트립 3" width="2000" height="242" loading="lazy">
   </div>
-  <figure class="group" style="margin:0 0 clamp(10px,1.4vw,16px)"><img src="img/group-1.jpg" alt="DP&amp;E 글자판을 들고 찍은 단체 사진" width="2000" height="951" loading="lazy"></figure>
-  <figure class="group" style="margin:0 0 clamp(36px,5vw,64px)"><img src="img/group2-1.jpg" alt="DP&amp;E 단체 사진, 폭포 앞과 잔디밭에서 함께 포즈를 취한 모습" width="2000" height="951" loading="lazy"></figure>
+  <div class="gstack" id="gstack">
+    <figure class="group"><img src="img/group-1.jpg" alt="DP&amp;E 글자판을 들고 찍은 단체 사진" width="2000" height="951" loading="lazy"><button class="gmore" id="gmore" type="button" aria-expanded="false" aria-controls="gnext" aria-label="단체 사진 더 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></figure>
+    <div class="gnext" id="gnext" inert><div><figure class="group"><img src="img/group2-1.jpg" alt="DP&amp;E 단체 사진, 폭포 앞과 잔디밭에서 함께 포즈를 취한 모습" width="2000" height="951" loading="lazy"></figure></div></div>
+  </div>
   <div class="two">
     <div>
       <h3 style="margin-bottom:14px">함께한 기록</h3>
@@ -330,6 +344,9 @@ details.txtbox summary{cursor:pointer;min-height:44px;display:flex;align-items:c
 </div>
 
 <script>
+(()=>{const st=document.getElementById('gstack'),b=document.getElementById('gmore'),n=document.getElementById('gnext');if(!st)return;
+b.addEventListener('click',()=>{const o=st.classList.toggle('open');b.setAttribute('aria-expanded',o);b.setAttribute('aria-label',o?'단체 사진 접기':'단체 사진 더 보기');n.inert=!o;
+if(o)setTimeout(()=>n.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'}),350)})})();
 {
 const P={"a01":[["01",1229,922],["02",589,443],["03",589,443],["04",569,760],["05",615,428],["06",688,922],["07",593,444],["08",593,444],["09",689,923],["10",568,758],["11",615,461],["12",592,444],["13",589,442],["14",1230,924],["15",688,922]],"a02":[["01",591,1135],["02",592,1137],["03",379,1135],["04",379,1135],["05",379,1135],["06",591,923],["07",592,922],["08",1229,922],["09",1229,922],["10",800,1200],["11",1229,922],["12",1229,922],["13",1072,1072],["14",1071,1072]],"a03":[["01",1229,820],["02",320,479],["03",317,479],["04",320,479],["05",319,479],["06",318,476],["07",320,479],["08",873,1305],["09",873,1305],["10",873,1225],["12",1229,820],["13",873,1305],["14",1229,820],["15",1229,820]],"a04":[["01",1229,883],["02",599,882],["03",599,883],["04",631,632],["05",386,385],["06",386,385],["07",386,385],["08",1229,883],["09",1229,883],["10",959,1198],["11",599,883],["12",599,883]],"a05":[["01",398,596],["02",398,596],["03",397,595],["04",398,595],["05",399,596],["06",398,596],["07",1230,597],["08",398,595],["09",397,595],["10",399,595],["11",398,595],["12",1229,595],["13",397,596],["14",398,595],["15",397,596],["16",1230,595]],"a06":[["01",1229,922],["02",881,1305],["03",600,905],["04",600,903],["05",600,903],["06",599,904],["07",1600,758]],"a07":[["01",1377,792],["02",799,1198],["03",908,1305],["04",1229,821],["05",1377,605],["06",1378,606],["07",390,390],["08",390,390],["09",390,389]],"a08":[["01",367,368],["02",366,366],["03",368,366],["04",898,1198],["05",900,1199],["06",901,1200],["07",1198,901],["08",900,1199],["09",1198,900],["10",1198,899]],"a09":[["01",1229,820],["02",880,1305],["03",1377,631],["04",1377,631],["05",1230,822],["06",1229,822],["07",1230,821],["08",1229,820],["09",1231,821],["10",880,1305]],"a10":[["01",682,493],["02",656,402],["03",684,544],["04",682,415],["05",454,682]],"a11":[["01",1229,877],["02",568,757],["03",568,757],["04",1167,831],["05",386,580],["06",386,579],["07",386,579],["08",386,573],["09",569,853],["10",570,815],["11",568,851],["12",568,852],["13",567,757],["14",570,759],["15",568,757],["16",568,757]],"a12":[["01",473,592],["02",959,1198],["03",473,710],["04",959,1198],["05",473,710],["06",959,1198],["07",473,710],["08",959,1198]],"a13":[["01",1230,984],["02",849,566],["03",900,602],["04",875,584],["05",875,456],["06",799,1198],["07",1229,820],["08",731,913],["09",468,468],["10",619,551],["11",579,666],["12",1229,1052],["13",937,1027],["15",787,984],["16",734,1100]],"a14":[["01",1230,694],["02",442,442],["03",444,442],["04",829,1198],["05",463,694],["06",567,795],["07",1062,1305],["08",993,1305],["09",883,856],["10",1009,568],["11",800,1198]],"a15":[["01",1230,876],["02",801,1198],["03",1229,1305],["04",1166,875],["05",1166,780],["06",914,1198],["07",1166,780],["08",1166,780]],"a16":[["01",1377,1188],["02",1166,875],["03",1229,1198],["04",971,971],["05",756,1009],["06",392,522],["07",757,1009],["08",392,521],["09",348,875],["10",1167,875]],"a17":[["01",1229,876],["02",569,570],["03",1323,1305],["04",909,1305],["05",909,1305],["06",1166,875],["07",909,1305],["08",1166,875],["09",910,1305],["10",909,1305]],"a18":[["01",1230,877],["02",909,1305],["03",317,316],["04",1166,778],["05",551,611],["06",551,734],["07",961,1305],["08",923,616]]};
 const A=[
