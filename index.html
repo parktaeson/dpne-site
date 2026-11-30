@@ -35,8 +35,9 @@ nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,
 nav .wrap{display:flex;align-items:center;gap:16px;padding:0 max(5vw,16px);min-height:60px;flex-wrap:wrap}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;margin-right:auto;font-weight:500;font-size:15px}
 .logo img{height:26px;width:auto}
-:root[data-theme=dark] .logo img{filter:invert(1) hue-rotate(180deg)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .logo img{filter:invert(1) hue-rotate(180deg)}}
+.logo .ld{display:none}
+:root[data-theme=dark] .logo .ll{display:none}:root[data-theme=dark] .logo .ld{display:block}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .logo .ll{display:none}:root:not([data-theme=light]) .logo .ld{display:block}}
 .menu{display:flex;gap:2px;flex-wrap:wrap}
 .menu a{flex:none;text-decoration:none;padding:10px 12px;font-size:15px;font-weight:400;min-height:44px;display:inline-flex;align-items:center}
 .menu a:hover,.menu a.on{color:var(--r)}
@@ -209,7 +210,7 @@ details.txtbox summary{cursor:pointer;min-height:44px;display:flex;align-items:c
 <body>
 
 <nav><div class="wrap">
-  <a class="logo" href="#top"><img src="img/logo.png" alt="DP&amp;E" width="400" height="140"><span>아홉 번째 이야기</span></a>
+  <a class="logo" href="#top"><img class="ll" src="img/logo.png" alt="DP&amp;E" width="400" height="140"><img class="ld" src="img/logo-dark.png" alt="DP&amp;E" width="400" height="140"><span>아홉 번째 이야기</span></a>
   <div class="menu"><a href="#about">About</a><a href="#profile">Profile</a><a href="#exhibition">Exhibition</a><a href="#history">History</a><a href="#review">Review</a></div>
 </div></nav>
 
