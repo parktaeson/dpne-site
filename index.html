@@ -7,6 +7,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Space+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+<script>
+(()=>{try{if(!location.hash&&!sessionStorage.getItem('dpneIntro'))document.documentElement.classList.add('intro')}catch(e){if(!location.hash)document.documentElement.classList.add('intro')}})();
+</script>
 <style>
 /* VOICE: quiet gallery, the photographs do the talking; the club's own warmth in small notes
    IDEA: the printed portfolio book turned into a gallery wall — one frame per member, each opens their chapter
@@ -205,9 +208,36 @@ details.txtbox summary{cursor:pointer;min-height:44px;display:flex;align-items:c
 @media(max-width:960px){.wall{grid-template-columns:repeat(3,minmax(0,1fr))}.kits{grid-template-columns:repeat(3,minmax(0,1fr))}.works{grid-template-columns:repeat(2,minmax(0,1fr))}.two,.note{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.herohead{grid-template-columns:minmax(0,1fr)}.poem{text-align:left}.works{grid-template-columns:minmax(0,1fr)}.stats,.made{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.books li{grid-template-columns:4.5em minmax(0,1fr)}.books li .mute{grid-column:2}.menu a{padding:10px 8px;font-size:14px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.frame img,.work img,.kit .pic img{transition:none}}
+/* INTRO: centered logo + enter button, shown once per visit */
+.intro-screen{display:none}
+.intro body{overflow:hidden}
+.intro .intro-screen{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:var(--bg);padding:24px 16px;transition:opacity .7s ease,visibility .7s}
+.intro-screen.out{opacity:0;visibility:hidden}
+.intro-in{display:grid;justify-items:center;gap:clamp(22px,4vh,36px);text-align:center}
+.intro-logo{width:min(72vw,440px)}
+.intro-logo img{width:100%;height:auto}
+.intro-logo .ld{display:none}
+:root[data-theme=dark] .intro-logo .ll{display:none}:root[data-theme=dark] .intro-logo .ld{display:block}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .intro-logo .ll{display:none}:root:not([data-theme=light]) .intro-logo .ld{display:block}}
+.intro-sub{margin:0;font-size:clamp(15px,2.2vw,18px);letter-spacing:.02em}
+.intro-btn{font:500 15px/1 "Noto Sans KR",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink);background:none;border:1px solid var(--ink);border-radius:999px;padding:14px 30px;cursor:pointer;display:inline-flex;align-items:center;gap:10px;transition:background .2s,color .2s}
+.intro-btn:hover,.intro-btn:focus-visible{background:var(--ink);color:var(--bg)}
+.intro-btn:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+.intro-btn svg{width:16px;height:16px}
+.intro-in>*{opacity:0;transform:translateY(12px);animation:introUp .8s ease forwards}
+.intro-in>:nth-child(2){animation-delay:.35s}.intro-in>:nth-child(3){animation-delay:.6s}.intro-in>:nth-child(4){animation-delay:.9s}
+@keyframes introUp{to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.intro .intro-screen{transition:none}.intro-in>*{animation:none;opacity:1;transform:none}}
 </style>
 </head>
 <body>
+<div class="intro-screen" id="intro" role="dialog" aria-modal="true" aria-label="DP&amp;E 아홉 번째 이야기 시작 화면">
+  <div class="intro-in">
+    <div class="intro-logo"><img class="ll" src="img/logo.png" alt="DP&amp;E" width="400" height="140"><img class="ld" src="img/logo-dark.png" alt="DP&amp;E" width="400" height="140"></div>
+    <p class="intro-sub"><span class="num">2026</span> · 아홉 번째 이야기</p>
+    <button class="intro-btn" id="introBtn" type="button">들어가기<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  </div>
+</div>
 
 <nav><div class="wrap">
   <a class="logo" href="#top"><img class="ll" src="img/logo.png" alt="DP&amp;E" width="400" height="140"><img class="ld" src="img/logo-dark.png" alt="DP&amp;E" width="400" height="140"><span>아홉 번째 이야기</span></a>
@@ -565,6 +595,13 @@ rvLoad();
 function route(){const m=location.hash.match(/^#artist-(\d+)$/);if(m)openRoom(+m[1]);else if($('room').classList.contains('open'))closeRoom()}
 window.addEventListener('hashchange',route);route();
 }
+</script>
+<script>
+(()=>{const root=document.documentElement,el=document.getElementById('intro'),btn=document.getElementById('introBtn');if(!el)return;
+btn.addEventListener('click',()=>{try{sessionStorage.setItem('dpneIntro','1')}catch(e){}
+el.classList.add('out');window.scrollTo(0,0);
+const done=()=>{root.classList.remove('intro');el.remove()};
+matchMedia('(prefers-reduced-motion: reduce)').matches?done():setTimeout(done,700)})})();
 </script>
 </body>
 </html>
