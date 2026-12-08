@@ -124,6 +124,13 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--r);outline-offset:2
 .fstrip{position:relative}
 .fhot{position:absolute;padding:0;border:0;background:none;cursor:zoom-in;border-radius:2px;transition:box-shadow .2s,background .2s}
 .fhot:hover,.fhot:focus-visible{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ink);background:rgba(255,255,255,.12);outline:none}
+.hv{position:fixed;inset:0;z-index:55;pointer-events:none;opacity:0;transition:opacity .25s ease;background:rgba(0,0,0,.28)}
+.hv.on{opacity:1}
+.hv img{position:absolute;left:50%;top:50%;max-width:66vw;max-height:66vh;width:auto;height:auto;transform:translate(-50%,-50%) scale(.97);opacity:0;transition:opacity .3s ease,transform .3s ease;box-shadow:0 18px 60px rgba(0,0,0,.45);border:6px solid #fff;background:#fff}
+.hv img.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.hv .hv-c{position:absolute;left:0;right:0;bottom:calc(17vh - 34px);margin:0;text-align:center;color:#fff;font:500 13px "Space Grotesk",sans-serif;letter-spacing:.08em;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.fhot.cur{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--r);background:rgba(255,255,255,.12)}
+@media(prefers-reduced-motion:reduce){.hv,.hv img{transition:none}}
 .lb{position:fixed;inset:0;z-index:60;background:rgba(10,10,10,.94);display:none;align-items:center;justify-content:center;padding:56px 16px 64px;touch-action:pan-y}
 .lb.open{display:flex}
 .lb img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;box-shadow:0 10px 40px rgba(0,0,0,.5);transition:opacity .2s}
@@ -618,6 +625,7 @@ el.classList.add('out');window.scrollTo(0,0);
 const done=()=>{root.classList.remove('intro');el.remove()};
 matchMedia('(prefers-reduced-motion: reduce)').matches?done():setTimeout(done,700)})})();
 </script>
+<div class="hv" id="hv" aria-hidden="true"><img alt=""><img alt=""><p class="hv-c num"></p></div>
 <div class="lb" id="plb" role="dialog" aria-modal="true" aria-label="활동 사진 크게 보기">
   <img id="lbImg" alt="">
   <button class="lb-x" id="lbX" type="button" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -629,8 +637,8 @@ matchMedia('(prefers-reduced-motion: reduce)').matches?done():setTimeout(done,70
 /* History film strips: each frame opens its original photo */
 (()=>{const P=["h01.jpg", "h02.jpg", "h03.jpg", "h04.jpg", "h05.jpg", "h06.jpg", "h07.jpg", "h08.jpg", "h09.jpg", "h10.jpg", "h11.jpg", "h12.jpg", "h13.jpg", "h14.jpg", "h15.jpg", "h16.jpg", "h17.jpg", "h18.jpg", "h19.jpg", "h20.jpg", "h21.jpg", "h22.jpg", "h23.jpg", "h24.jpg", "h25.jpg", "h26.jpg", "h27.jpg", "h28.jpg", "h29.jpg"],S=[[[0.35, 20.89, 10.55, 64.44, 0], [11.55, 20.0, 10.65, 64.44, 1], [22.7, 19.11, 10.7, 64.44, 2], [34.1, 18.22, 10.35, 64.44, 3], [45.15, 17.78, 6.0, 64.0, 4], [51.75, 16.89, 10.7, 64.44, 5], [62.95, 16.0, 10.65, 64.44, 6], [74.15, 15.11, 10.7, 64.44, 7], [85.35, 14.22, 10.7, 64.44, 8], [96.6, 13.78, 3.4, 64.0, 9]], [[0.0, 12.77, 3.4, 59.57, 9], [3.9, 13.62, 10.35, 59.57, 10], [14.7, 15.32, 10.35, 59.57, 11], [25.6, 17.02, 10.3, 59.57, 12], [36.55, 18.3, 10.45, 59.57, 13], [47.25, 20.0, 5.85, 59.57, 14], [53.65, 21.28, 10.3, 59.57, 15], [64.45, 22.98, 10.35, 59.57, 16], [75.3, 24.26, 10.3, 59.57, 17], [86.15, 25.96, 10.2, 59.57, 18], [96.95, 27.23, 3.05, 59.57, 19]], [[0.0, 26.86, 3.35, 59.5, 19], [3.85, 25.62, 10.75, 59.92, 20], [15.15, 23.97, 10.6, 59.92, 21], [26.35, 22.31, 10.6, 59.92, 22], [37.5, 20.66, 10.6, 59.92, 23], [48.7, 19.42, 6.1, 59.92, 24], [55.4, 18.6, 10.5, 59.92, 25], [66.55, 16.53, 10.65, 59.92, 26], [77.8, 14.88, 10.65, 59.92, 27], [89.0, 13.22, 10.7, 59.92, 28]]];
 const film=document.getElementById('film'),lb=document.getElementById('plb'),img=document.getElementById('lbImg'),cnt=document.getElementById('lbC');if(!film)return;
-let cur=0,last=null;
-film.querySelectorAll('.fstrip').forEach((wrap,k)=>S[k].forEach(([x,y,w,h,i])=>{const b=document.createElement('button');b.type='button';b.className='fhot';b.style.cssText=`left:${x}%;top:${y}%;width:${w}%;height:${h}%`;b.setAttribute('aria-label',`활동 사진 ${i+1} 크게 보기`);b.addEventListener('click',()=>open(i,b));wrap.appendChild(b)}));
+let cur=0,last=null;const HOVER=matchMedia('(hover:hover) and (pointer:fine)').matches;
+film.querySelectorAll('.fstrip').forEach((wrap,k)=>S[k].forEach(([x,y,w,h,i])=>{const b=document.createElement('button');b.type='button';b.className='fhot';b.style.cssText=`left:${x}%;top:${y}%;width:${w}%;height:${h}%`;b.setAttribute('aria-label',`활동 사진 ${i+1} 크게 보기`);b.dataset.i=i;b.addEventListener('click',()=>{if(!HOVER)open(i,b)});wrap.appendChild(b)}));
 const src=i=>'img/activity/'+P[(i+P.length)%P.length];
 const show=i=>{cur=(i+P.length)%P.length;img.classList.add('loading');img.onload=()=>img.classList.remove('loading');img.src=src(cur);img.alt=`DP&E 활동 사진 ${cur+1}`;cnt.textContent=`${cur+1} / ${P.length}`;[cur-1,cur+1].forEach(j=>{new Image().src=src(j)})};
 function open(i,from){last=from;show(i);lb.classList.add('open');document.body.style.overflow='hidden';document.getElementById('lbX').focus()}
@@ -638,6 +646,15 @@ function close(){lb.classList.remove('open');document.body.style.overflow='';img
 document.getElementById('lbX').onclick=close;document.getElementById('lbP').onclick=()=>show(cur-1);document.getElementById('lbN').onclick=()=>show(cur+1);
 lb.addEventListener('click',e=>{if(e.target===lb)close()});
 document.addEventListener('keydown',e=>{if(!lb.classList.contains('open'))return;if(e.key==='Escape')close();if(e.key==='ArrowRight')show(cur+1);if(e.key==='ArrowLeft')show(cur-1)});
+/* hover preview: ~2/3 of the screen, crossfades as the pointer moves across frames */
+if(HOVER){const hv=document.getElementById('hv'),L=[...hv.querySelectorAll('img')],cap=hv.querySelector('.hv-c');let top=0,shown=-1,hideT=null,pre=false,curBtn=null;
+const show2=(i,btn)=>{clearTimeout(hideT);if(curBtn)curBtn.classList.remove('cur');curBtn=btn;btn.classList.add('cur');hv.classList.add('on');if(i===shown)return;shown=i;
+  const nx=L[1-top],old=L[top];nx.onload=()=>{if(shown!==i)return;nx.classList.add('show');old.classList.remove('show');top=1-top};nx.src=src(i);cap.textContent=`${i+1} / ${P.length}`};
+const hide=()=>{clearTimeout(hideT);hideT=setTimeout(()=>{hv.classList.remove('on');L.forEach(x=>x.classList.remove('show'));shown=-1;if(curBtn)curBtn.classList.remove('cur');curBtn=null},160)};
+film.addEventListener('pointerover',e=>{const b=e.target.closest('.fhot');if(!pre){pre=true;P.forEach((_,j)=>{new Image().src=src(j)})}if(b)show2(+b.dataset.i,b);else hide()});
+film.addEventListener('pointerleave',hide);
+film.addEventListener('focusin',e=>{const b=e.target.closest('.fhot');if(b)show2(+b.dataset.i,b)});film.addEventListener('focusout',hide);
+addEventListener('scroll',()=>{if(hv.classList.contains('on'))hide()},{passive:true})}
 let sx=null;lb.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});lb.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>50)show(cur+(dx<0?1:-1));sx=null})})();
 </script>
 </body>
