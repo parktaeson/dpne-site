@@ -185,6 +185,9 @@ const SEED=[
 const TYPES=['미술관','종교','주거','공공','전시','업무','숙박','연구','공연','기타'];
 const REGIONS={전체:[-150,-45,165,66],한국:[124.3,33,130.5,38.8],일본:[129,30.5,146,44],유럽:[-10,36,25,60],북미:[-125,24,-66,50],오세아니아:[110,-45,180,-10]};
 
+/* ---------- 무료 저장소(Supabase) 설정: GitHub 주소에서 쓸 때 여기에 두 값을 넣으면 됨 ---------- */
+const SUPA={url:'',key:''};
+const useSupa=()=>!!(SUPA.url&&SUPA.key&&!window.claude);
 /* ---------- 함께 쓰는 데이터 (공유 저장소) ---------- */
 // mode: loading → live(공유 저장소 연결) / offline(연결 안 됨: 예시만 보기)
 let mode='loading',db=null,assets=null,user=null,me=null,canWrite=null,isAdmin=false;
@@ -200,7 +203,7 @@ const all=()=>PL.filter(p=>num(p.lat)!=null&&num(p.lon)!=null);
 const byId=id=>PL.find(p=>p.id===id);
 const revs=id=>RV.filter(r=>r.place===id).sort((a,b)=>(a.at||0)-(b.at||0));
 const photos=id=>PH.filter(r=>r.place===id&&typeof r.asset==='string').sort((a,b)=>(a.at||0)-(b.at||0));
-const src=a=>'/_blob/'+encodeURIComponent(a);
+const src=a=>useSupa()?SUPA.url+'/storage/v1/object/public/photos/'+encodeURIComponent(a):'/_blob/'+encodeURIComponent(a);
 const mine=p=>me&&p.by===me;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rnum=r=>Math.max(1,Math.min(5,Math.round(num(r.r)||1)));
@@ -283,7 +286,7 @@ function renderDetail(){
  ${P.length?`<div class="gal">${P.map(s=>`<img src="${src(s.asset)}" alt="${esc(p.name)} 사진" loading="lazy">`).join('')}</div>`:'<div class="empty">아직 사진이 없어요. 첫 사진을 올려 주세요.</div>'}
  ${w&&assets?'<label class="btn sm up">사진 올리기<input type="file" accept="image/*" multiple id="phIn"></label>':''}
  <h4>후기 ${R.length}</h4>
- ${R.map(r=>`<div class="rev"><div class="who"><span class="stars">${'★'.repeat(rnum(r))}${'☆'.repeat(5-rnum(r))}</span><span>${esc(who(r.by,r.nick))}</span><span>${esc(r.d)}</span>${writable()&&(r.by===me||isAdmin)?`<button type="button" class="back" data-delrev="${esc(r.id)}" style="min-height:0">지우기</button>`:''}</div><p>${esc(r.t)}</p>${typeof r.img==='string'&&r.img?`<img src="${src(r.img)}" alt="후기 사진" loading="lazy">`:''}</div>`).join('')}
+ ${R.map(r=>`<div class="rev"><div class="who"><span class="stars">${'★'.repeat(rnum(r))}${'☆'.repeat(5-rnum(r))}</span><span>${esc(who(r.by,r.nick))}</span><span>${esc(r.d)}</span>${writable()&&((me&&r.by===me)||isAdmin)?`<button type="button" class="back" data-delrev="${esc(r.id)}" style="min-height:0">지우기</button>`:''}</div><p>${esc(r.t)}</p>${typeof r.img==='string'&&r.img?`<img src="${src(r.img)}" alt="후기 사진" loading="lazy">`:''}</div>`).join('')}
  ${w?`<form id="revF">
   <label>별점</label><div class="rate" id="rate">${[1,2,3,4,5].map(n=>`<button type="button" data-r="${n}" aria-label="${n}점" class="${draft.rate>=n?'on':''}">★</button>`).join('')}</div>
   <label for="rBy">닉네임 (비우면 계정 이름)</label><input id="rBy" maxlength="20" placeholder="${esc(NM[me]||'익명')}">
@@ -507,7 +510,35 @@ function names(){
  const ids=[...new Set(PL.map(p=>p.by).concat(RV.map(r=>r.by),[me]).filter(x=>typeof x==='string'))];if(!ids.length)return;
  user.profiles(ids).then(ps=>{let ch=false;for(const id in ps){const n=ps[id].name;if(n&&NM[id]!==n){NM[id]=n;ch=true}}if(ch)refresh()});
 }
+/* Supabase를 Claude 저장소와 같은 모양으로 감싸서 나머지 코드는 그대로 씀 */
+// 새 형식 키(sb_publishable_…)는 apikey 머리말만, 옛 형식(anon) 키는 Authorization도 함께 보냄
+const supaH=()=>SUPA.key.startsWith('sb_')?{apikey:SUPA.key}:{apikey:SUPA.key,Authorization:'Bearer '+SUPA.key};
+function supaDb(){
+ const H=supaH();
+ const subs={};
+ const load=async col=>{const r=await fetch(`${SUPA.url}/rest/v1/${col}?select=id,data&order=created_at.asc&limit=5000`,{headers:H});if(!r.ok)throw {code:'unavailable'};
+  const rows=await r.json();const snap={docs:rows.map(x=>({id:x.id,exists:true,data:()=>x.data||{}})),metadata:{fromCache:false}};(subs[col]||[]).forEach(f=>f(snap))};
+ const reload=()=>Object.keys(subs).forEach(c=>load(c).catch(()=>{}));
+ setInterval(reload,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)reload()});
+ const rid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/-/g,'');
+ const doc=path=>{const [col,id]=path.split('/');return{id,path,
+  set:async data=>{const r=await fetch(`${SUPA.url}/rest/v1/${col}`,{method:'POST',headers:{...H,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({id,data})});if(!r.ok)throw {code:r.status===401||r.status===403?'invalid_argument':'unavailable'};load(col).catch(()=>{})},
+  delete:async()=>{throw {code:'invalid_argument'}}}};
+ return{doc,collection:col=>({doc:id=>doc(col+'/'+(id||rid())),add:async d=>{const x=doc(col+'/'+rid());await x.set(d);return x},
+  onSnapshot:(next,err)=>{(subs[col]=subs[col]||[]).push(next);load(col).catch(e=>err&&err(e));return()=>{}}})};
+}
+function supaAssets(){
+ return{upload:async blob=>{const name=Date.now().toString(36)+Math.random().toString(36).slice(2,8)+'.jpg';
+  const r=await fetch(`${SUPA.url}/storage/v1/object/photos/${name}`,{method:'POST',headers:{...supaH(),'Content-Type':'image/jpeg'},body:blob});
+  if(!r.ok)throw new Error('사진을 올리지 못했어요');return{id:name}}};
+}
 async function connect(){
+ if(useSupa()){
+  db=supaDb();assets=supaAssets();canWrite=true;
+  const timer=setTimeout(()=>{if(mode==='loading')offline()},10000);
+  const on=(col,put)=>db.collection(col).onSnapshot(s=>{put(s.docs.map(d=>({...d.data(),id:d.id})));clearTimeout(timer);mode='live';refresh();if(wantFocus&&byId(wantFocus)){focusOn(byId(wantFocus));wantFocus=null}},()=>{clearTimeout(timer);if(mode==='loading')offline()});
+  on('places',v=>PL=v);on('reviews',v=>RV=v);on('photos',v=>PH=v);return;
+ }
  const C=window.claude;if(!C||!C.use){offline();return}
  const timer=setTimeout(()=>{if(mode==='loading')offline()},10000);
  try{[db,user,assets]=await Promise.all([C.use('db'),C.use('user').catch(()=>null),C.use('assets').catch(()=>null)])}catch(e){}
